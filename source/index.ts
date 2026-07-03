@@ -371,11 +371,12 @@ function createMainWindow(): BrowserWindow {
 	await updateAppMenu();
 	mainWindow = createMainWindow();
 
-	powerMonitor.on('resume', () => {
+	powerMonitor.on('resume', async () => {
 		if (mainWindow.isDestroyed()) {
 			return;
 		}
 
+		await ensureOnline();
 		sendAction('reload');
 	});
 
