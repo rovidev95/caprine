@@ -12,6 +12,7 @@ import {
 	MenuItemConstructorOptions,
 	systemPreferences,
 	nativeTheme,
+	powerMonitor,
 } from 'electron';
 import {ipcMain as ipc} from 'electron-better-ipc';
 import {autoUpdater} from 'electron-updater';
@@ -369,6 +370,15 @@ function createMainWindow(): BrowserWindow {
 	await Promise.all([ensureOnline(), app.whenReady()]);
 	await updateAppMenu();
 	mainWindow = createMainWindow();
+
+	powerMonitor.on('resume', async () => {
+		if (mainWindow.isDestroyed()) {
+			return;
+		}
+
+		await ensureOnline();
+		sendAction('reload');
+	});
 
 	// Workaround for https://github.com/electron/electron/issues/5256
 	electronLocalshortcut.register(mainWindow, 'CommandOrControl+=', () => {
